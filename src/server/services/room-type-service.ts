@@ -10,8 +10,8 @@ import { TRPCError } from "@trpc/server";
 const roomTypeSelect = {
   id: true,
   name: true,
-  baseRate: true,
-  capacity: true,
+  maxAdults: true,
+  maxChildren: true,
   description: true,
   deactivatedAt: true,
   createdAt: true,
@@ -19,6 +19,13 @@ const roomTypeSelect = {
   amenities: {
     select: {
       id: true,
+    },
+  },
+  bedConfiguration: {
+    select: {
+      id: true,
+      bedType: true,
+      quantity: true,
     },
   },
   _count: {
@@ -34,11 +41,17 @@ export async function createRoomType(
     return await db.roomType.create({
       data: {
         name: data.name,
-        baseRate: data.baseRate,
-        capacity: data.capacity,
+        maxAdults: data.maxAdults,
+        maxChildren: data.maxChildren,
         description: data.description,
         amenities: {
           connect: (data.amenityIds ?? []).map((id) => ({ id })),
+        },
+        bedConfiguration: {
+          create: data.bedConfiguration.map((bc) => ({
+            bedType: bc.bedType,
+            quantity: bc.quantity,
+          })),
         },
         createdById: createdByUserId,
       },
@@ -64,19 +77,33 @@ export async function updateRoomType(
   data: UpdateRoomTypeInput,
   updatedByUserId: string,
 ) {
-  const { roomTypeId, name, baseRate, capacity, description, amenityIds } =
-    data;
+  const {
+    roomTypeId,
+    name,
+    maxAdults,
+    maxChildren,
+    bedConfiguration,
+    description,
+    amenityIds,
+  } = data;
 
   try {
     return await db.roomType.update({
       where: { id: roomTypeId },
       data: {
         name,
-        baseRate,
-        capacity,
+        maxAdults,
+        maxChildren,
         description: description ?? null,
         amenities: {
           set: (amenityIds ?? []).map((id) => ({ id })),
+        },
+        bedConfiguration: {
+          deleteMany: {}, // removes all existing bed config rows for this room type
+          create: bedConfiguration.map((bc) => ({
+            bedType: bc.bedType,
+            quantity: bc.quantity,
+          })),
         },
         updatedById: updatedByUserId,
       },
