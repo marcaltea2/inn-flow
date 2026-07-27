@@ -30,9 +30,15 @@ import {
 import { RoomTypeCreateDialog } from "./room-type-create-dialog";
 import { RoomTypeEditDialog } from "./room-type-edit-dialog";
 import { DeactivateRoomTypeDialog } from "./deactivate-room-type-dialog";
+import { formatString } from "~/lib/format-string";
 
 type RoomType = RouterOutputs["roomType"]["getAll"]["roomTypes"][number];
 const PAGE_SIZE = 10;
+
+function formatBedConfig(beds: RoomType["bedConfiguration"]) {
+  if (!beds.length) return "—";
+  return beds.map((b) => `${b.quantity} ${formatString(b.bedType)}`).join(", ");
+}
 
 export function RoomTypesTable({ canManage }: { canManage: boolean }) {
   const utils = api.useUtils();
@@ -40,11 +46,10 @@ export function RoomTypesTable({ canManage }: { canManage: boolean }) {
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
 
-  // Debounce: only update the actual query param 350ms after typing stops
   useEffect(() => {
     const timeout = setTimeout(() => {
       setSearch(searchInput);
-      setPage(1); // reset to page 1 whenever the search term changes
+      setPage(1);
     }, 350);
     return () => clearTimeout(timeout);
   }, [searchInput]);
@@ -82,7 +87,7 @@ export function RoomTypesTable({ canManage }: { canManage: boolean }) {
         {canManage && (
           <Button onClick={() => setCreateOpen(true)}>
             <Plus className="h-4 w-4" />
-            Add amenity
+            Add room type
           </Button>
         )}
       </div>
@@ -92,8 +97,8 @@ export function RoomTypesTable({ canManage }: { canManage: boolean }) {
           <TableHeader>
             <TableRow>
               <TableHead>Name</TableHead>
-              <TableHead>Rate</TableHead>
-              <TableHead>Capacity</TableHead>
+              <TableHead>Beds</TableHead>
+              <TableHead>Occupancy</TableHead>
               <TableHead>Used By</TableHead>
               <TableHead>Status</TableHead>
               {canManage && <TableHead className="w-10" />}
@@ -117,8 +122,8 @@ export function RoomTypesTable({ canManage }: { canManage: boolean }) {
                   className="text-muted-foreground h-24 text-center"
                 >
                   {search
-                    ? "No amenities match your search."
-                    : "No amenities yet."}
+                    ? "No room types match your search."
+                    : "No room types yet."}
                 </TableCell>
               </TableRow>
             )}
@@ -128,14 +133,17 @@ export function RoomTypesTable({ canManage }: { canManage: boolean }) {
               return (
                 <TableRow key={roomType.id}>
                   <TableCell className="font-medium">{roomType.name}</TableCell>
-                  <TableCell className="font-medium">
-                    {Number(roomType.baseRate)}
+                  <TableCell className="text-muted-foreground text-sm">
+                    {formatBedConfig(roomType.bedConfiguration)}
                   </TableCell>
-                  <TableCell className="font-medium">
-                    {roomType.capacity}
+                  <TableCell className="text-muted-foreground text-sm">
+                    {roomType.maxAdults} adult
+                    {roomType.maxAdults === 1 ? "" : "s"}
+                    {roomType.maxChildren > 0 &&
+                      `, ${roomType.maxChildren} child${roomType.maxChildren === 1 ? "" : "ren"}`}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
-                    {roomType._count.rooms} room 
+                    {roomType._count.rooms} room
                     {roomType._count.rooms === 1 ? "" : "s"}
                   </TableCell>
                   <TableCell>

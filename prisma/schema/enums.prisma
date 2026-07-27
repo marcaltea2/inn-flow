@@ -95,3 +95,13 @@ enum DayOfWeek {
   SATURDAY
   SUNDAY
 }
+
+enum BedType {
+  SINGLE
+  TWIN
+  DOUBLE
+  QUEEN
+  KING
+  BUNK
+  SOFA_BED
+}
