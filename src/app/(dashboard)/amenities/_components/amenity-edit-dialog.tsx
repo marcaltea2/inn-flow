@@ -56,6 +56,9 @@ export function AmenityEditDialog({
     },
   });
 
+  const category = form.watch("category");
+  const icon = form.watch("icon");
+
   // Reset form values whenever a different amenity is opened for editing
   useEffect(() => {
     form.reset({
@@ -75,7 +78,6 @@ export function AmenityEditDialog({
     },
     onError: (err) => toast.error(err.message),
   });
-  
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -107,7 +109,7 @@ export function AmenityEditDialog({
             <Label htmlFor="icon">Icon</Label>
             <div className="flex items-center gap-2">
               <IconPicker
-                value={form.watch("icon")}
+                value={icon}
                 onChange={(name) =>
                   form.setValue("icon", name, { shouldValidate: true })
                 }
@@ -126,14 +128,14 @@ export function AmenityEditDialog({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="category">Category</Label>
             <Select
-              value={formatString(form.watch("category"))}
-              onValueChange={(v) =>
-                form.setValue("category", v as UpdateAmenityInput["category"])
-              }
+              value={category}
+              onValueChange={(v) => {
+                if (v) form.setValue("category", v, { shouldValidate: true });
+              }}
             >
               <SelectTrigger id="category">
                 <SelectValue>
-                  {formatString(form.watch("category"))}
+                  {formatString(category)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>

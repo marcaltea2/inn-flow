@@ -18,6 +18,9 @@ export const permissions = {
   amenity: {
     manage: ["ADMIN", "MANAGER"],
   },
+  ratePlan: {
+    manage: ["ADMIN", "MANAGER"],
+  },
   housekeeping: {
     assignTask: ["ADMIN", "MANAGER"],
     completeTask: ["ADMIN", "MANAGER", "HOUSEKEEPING"],

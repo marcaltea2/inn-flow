@@ -50,6 +50,9 @@ export function AmenityCreateDialog({
     },
   });
 
+  const category = form.watch("category");
+  const icon = form.watch("icon");
+
   const createMutation = api.amenity.create.useMutation({
     onSuccess: () => {
       toast.success("Amenity created");
@@ -59,7 +62,6 @@ export function AmenityCreateDialog({
     },
     onError: (err) => toast.error(err.message),
   });
-
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -96,7 +98,7 @@ export function AmenityCreateDialog({
             <Label htmlFor="icon">Icon</Label>
             <div className="flex items-center gap-2">
               <IconPicker
-                value={form.watch("icon")}
+                value={icon}
                 onChange={(name) =>
                   form.setValue("icon", name, { shouldValidate: true })
                 }
@@ -115,14 +117,14 @@ export function AmenityCreateDialog({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="category">Category</Label>
             <Select
-              value={formatString(form.watch("category"))}
-              onValueChange={(v) =>
-                form.setValue("category", v as CreateAmenityInput["category"])
-              }
+              value={category}
+              onValueChange={(v) => {
+                if (v) form.setValue("category", v, { shouldValidate: true });
+              }}
             >
               <SelectTrigger id="category">
                 <SelectValue>
-                  {formatString(form.watch("category"))}
+                  {formatString(category)}
                 </SelectValue>
               </SelectTrigger>
               <SelectContent>

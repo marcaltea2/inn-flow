@@ -129,7 +129,7 @@ export async function setRoomActive(
     if (room._count.reservations > 0) {
       throw new TRPCError({
         code: "CONFLICT",
-        message: `Cannot deactivate — still assigned to ${room._count.reservations} reservation(s). Reassign them first.`,
+        message: `Cannot deactivate — still used by ${room._count.reservations} active reservation(s).`,
       });
     }
   }

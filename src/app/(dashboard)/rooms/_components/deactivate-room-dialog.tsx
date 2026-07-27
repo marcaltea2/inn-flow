@@ -49,8 +49,8 @@ export function DeactivateRoomDialog({
           <AlertDialogDescription>
             {isActive ? (
               <>
-                It will no longer be selectable when assigning amenities to room
-                types. Existing room types keep their history.
+                It will no longer be selectable when assigning room to reservations
+                types. Existing rooms keep their history.
                 {room._count.reservations > 0 && (
                   <span className="text-destructive mt-2 block font-medium">
                     Currently assigned to {room._count.reservations} reservation
@@ -60,7 +60,7 @@ export function DeactivateRoomDialog({
                 )}
               </>
             ) : (
-              "It will become available again for assigning to room types."
+              "It will become available again for assigning to reservations."
             )}
           </AlertDialogDescription>
         </AlertDialogHeader>
