@@ -113,9 +113,9 @@ export function RoomCreateDialog({
             <Label htmlFor="roomTypeId">Room type</Label>
             <Select
               value={roomTypeId}
-              onValueChange={(v) =>
-                form.setValue("roomTypeId", v ?? "", { shouldValidate: true })
-              }
+              onValueChange={(v) => {
+                if (v) form.setValue("roomTypeId", v, { shouldValidate: true });
+              }}
             >
               <SelectTrigger id="roomTypeId">
                 <SelectValue>

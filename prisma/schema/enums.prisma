@@ -80,3 +80,18 @@ enum AmenityCategory {
   ACCESSIBILITY
   SERVICES
 }
+
+enum RateType {
+  NIGHTLY
+  HOURLY
+}
+
+enum DayOfWeek {
+  MONDAY
+  TUESDAY
+  WEDNESDAY
+  THURSDAY
+  FRIDAY
+  SATURDAY
+  SUNDAY
+}

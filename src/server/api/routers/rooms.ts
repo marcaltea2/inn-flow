@@ -18,23 +18,23 @@ import {
 import { z } from "zod";
 
 export const roomRouter = createTRPCRouter({
-  getAll: permissionProcedure("staff", "view")
+  getAll: permissionProcedure("room", "manage")
     .input(getAllRoomsSchema)
     .query(({ input }) => getAllRooms(input)),
 
-  getById: permissionProcedure("staff", "view")
+  getById: permissionProcedure("room", "manage")
     .input(z.object({ amenityId: z.string().cuid() }))
     .query(({ input }) => getRoomById(input.amenityId)),
 
-  create: permissionProcedure("staff", "manage")
+  create: permissionProcedure("room", "manage")
     .input(createRoomSchema)
     .mutation(({ input, ctx }) => createRoom(input, ctx.session.user.id)),
 
-  update: permissionProcedure("staff", "manage")
+  update: permissionProcedure("room", "manage")
     .input(updateRoomSchema)
     .mutation(({ input, ctx }) => updateRoom(input, ctx.session.user.id)),
 
-  setActive: permissionProcedure("staff", "manage")
+  setActive: permissionProcedure("room", "manage")
     .input(setRoomActiveSchema)
     .mutation(({ input, ctx }) =>
       setRoomActive(input.roomId, input.isActive, ctx.session.user.id),

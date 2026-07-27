@@ -9,6 +9,10 @@ import {
   Settings,
   ConciergeBell,
   Layers,
+  Coins,
+  BadgePercent,
+  Tags,
+  Landmark,
   type LucideIcon,
 } from "lucide-react";
 import { Role } from "@prisma/client";
@@ -75,33 +79,57 @@ export const dashboardNav: NavGroup[] = [
       },
     ],
   },
-  {
-    label: "Administration",
-    items: [
-      {
-        title: "Staff",
-        url: "/staff",
-        icon: UserCog,
-        roles: [Role.ADMIN],
-      },
-      {
-        title: "Amenities",
-        url: "/amenities",
-        icon: ConciergeBell,
-        roles: [Role.ADMIN, Role.MANAGER],
-      },
-      {
-        title: "Room Types",
-        url: "/room-types",
-        icon: Layers,
-        roles: [Role.ADMIN,  Role.MANAGER],
-      },
-      {
-        title: "Settings",
-        url: "/settings",
-        icon: Settings,
-        roles: [Role.ADMIN],
-      },
-    ],
-  },
+{
+  label: "Administration",
+  items: [
+    {
+      title: "Staff",
+      url: "/staff",
+      icon: UserCog,
+      roles: [Role.ADMIN],
+    },
+    {
+      title: "Amenities",
+      url: "/amenities",
+      icon: ConciergeBell,
+      roles: [Role.ADMIN, Role.MANAGER],
+    },
+    {
+      title: "Room Types",
+      url: "/room-types",
+      icon: Layers,
+      roles: [Role.ADMIN, Role.MANAGER],
+    },
+    {
+      title: "Rate Plans",
+      url: "/rate-plans",
+      icon: Coins,
+      roles: [Role.ADMIN, Role.MANAGER],
+    },
+    {
+      title: "Promotions",
+      url: "/promotions",
+      icon: BadgePercent,
+      roles: [Role.ADMIN, Role.MANAGER],
+    },
+    {
+      title: "Discounts",
+      url: "/discounts",
+      icon: Tags,
+      roles: [Role.ADMIN, Role.MANAGER],
+    },
+    {
+      title: "Taxes",
+      url: "/taxes",
+      icon: Landmark,
+      roles: [Role.ADMIN],
+    },
+    {
+      title: "Settings",
+      url: "/settings",
+      icon: Settings,
+      roles: [Role.ADMIN],
+    },
+  ],
+},
 ];
