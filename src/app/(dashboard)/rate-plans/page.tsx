@@ -6,7 +6,7 @@ import { RatePlanTable } from "./_components/rate-plans-table";
 export default async function page() {
   const session = await auth();
 
-  if (!session?.user || !hasPermission(session.user.role, "ratePlan", "manage")) {
+  if (!session?.user || !hasPermission(session.user.role, "ratePlan", "view")) {
     redirect("/");
   }
 

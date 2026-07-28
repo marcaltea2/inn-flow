@@ -1,34 +1,52 @@
 model Reservation {
-  id               String            @id @default(cuid())
-  guestId          String
-  roomId           String
-  checkInDate      DateTime // planned — date-only semantics, UTC midnight — see §6.3
-  checkOutDate     DateTime // planned
-  actualCheckInAt  DateTime? // real timestamp when check-in was processed
-  actualCheckOutAt DateTime? // real timestamp when check-out was processed
-  checkedInById    String? // staff who processed check-in
-  checkedOutById   String? // staff who processed check-out
-  status           ReservationStatus @default(PENDING)
-  adults           Int
-  children         Int               @default(0)
-  rateAtBooking    Decimal           @db.Money // snapshot rate — never recompute from RoomType retroactively
-  createdById      String? // staff who created it — nullable for online bookings (guestId is the actor then)
-  updatedById      String?
-  bookingSource    BookingSource     @default(FRONT_DESK)
-  paymentStatus    PaymentStatus     @default(UNPAID)
-  holdExpiresAt    DateTime? // set only for ONLINE + PENDING; cron sweep releases the room if passed
-  guest            Guest             @relation(fields: [guestId], references: [id])
-  room             Room              @relation(fields: [roomId], references: [id])
-  payments         Payment[] // prepayments made before check-in / before a Folio exists
-  folio            Folio?
-  statusHistory    StatusHistory[]
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @updatedAt
-  reservationRates ReservationRate[]
+  id                    String                 @id @default(cuid())
+  guestId               String
+  guest                 Guest                  @relation(fields: [guestId], references: [id])
+  roomTypeId            String
+  roomType              RoomType               @relation(fields: [roomTypeId], references: [id])
+  roomId                String?
+  room                  Room?                  @relation(fields: [roomId], references: [id])
+  checkInDate           DateTime // planned — date-only semantics, UTC midnight — see §6.3
+  checkOutDate          DateTime // planned
+  actualCheckInAt       DateTime? // real timestamp when check-in was processed
+  actualCheckOutAt      DateTime? // real timestamp when check-out was processed
+  checkedInById         String? // staff who processed check-in
+  checkedOutById        String? // staff who processed check-out
+  status                ReservationStatus      @default(PENDING)
+  adults                Int
+  children              Int                    @default(0)
+  subtotal              Decimal                @db.Decimal(10, 2)
+  discountTotal         Decimal                @db.Decimal(10, 2)
+  taxTotal              Decimal                @db.Decimal(10, 2)
+  totalAmount           Decimal                @db.Decimal(10, 2)
+  reservationRates      ReservationRate[]
+  reservationPromotions ReservationPromotion[]
+  reservationTaxes      ReservationTax[]
+  createdById           String? // staff who created it — nullable for online bookings (guestId is the actor then)
+  updatedById           String?
+  bookingSource         BookingSource          @default(FRONT_DESK)
+  paymentStatus         PaymentStatus          @default(UNPAID)
+  holdExpiresAt         DateTime? // set only for ONLINE + PENDING; cron sweep releases the room if passed
+  payments              Payment[] // prepayments made before check-in / before a Folio exists
+  folio                 Folio?
+  statusHistory         StatusHistory[]
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  reservationDiscounts  ReservationDiscount[]
 
+  @@index([guestId])
+  @@index([roomTypeId, checkInDate, checkOutDate])
   @@index([roomId, checkInDate, checkOutDate])
-  @@index([status, holdExpiresAt]) // for the abandoned-hold sweep query
-  @@index([guestId, actualCheckOutAt]) // for guest stay-history lookups
+  @@index([status])
+  @@index([status, holdExpiresAt])
+  @@index([bookingSource])
+  @@index([paymentStatus])
+  @@index([checkInDate])
+  @@index([checkOutDate])
+  @@index([actualCheckInAt])
+  @@index([actualCheckOutAt])
+  @@index([createdAt])
+  @@index([guestId, actualCheckOutAt])
 }
 
 model ReservationRate {
@@ -38,8 +56,49 @@ model ReservationRate {
   ratePlanId    String
   ratePlan      RatePlan    @relation(fields: [ratePlanId], references: [id])
   stayDate      DateTime
+  ratePlanName  String
+  baseRate      Decimal     @db.Decimal(10, 2)
   bookedRate    Decimal     @db.Decimal(10, 2)
   createdAt     DateTime    @default(now())
+}
+
+model ReservationPromotion {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  promotionId   String?
+  promotion     Promotion?  @relation(fields: [promotionId], references: [id])
+  promotionName String
+  appliedValue  Decimal     @db.Decimal(10, 2)
+  appliedAt     DateTime    @default(now())
+
+  @@index([reservationId])
+}
+
+model ReservationTax {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  taxId         String?
+  tax           Tax?        @relation(fields: [taxId], references: [id])
+  taxName       String
+  appliedValue  Decimal     @db.Decimal(10, 2)
+  appliedAt     DateTime    @default(now())
+
+  @@index([reservationId])
+}
+
+model ReservationDiscount {
+  id            String      @id @default(cuid())
+  reservationId String
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  discountId    String?
+  discount      Discount?   @relation(fields: [discountId], references: [id])
+  discountName  String
+  appliedValue  Decimal     @db.Decimal(10, 2)
+  appliedAt     DateTime    @default(now())
+
+  @@index([reservationId])
 }
 
 model StatusHistory {
@@ -51,4 +110,6 @@ model StatusHistory {
   changedById   String? // staff who made the change; null if system/cron-triggered
   reason        String?
   reservation   Reservation        @relation(fields: [reservationId], references: [id])
+
+  @@index([reservationId])
 }

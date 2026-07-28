@@ -14,4 +14,9 @@ model Staff {
   updatedById     String?
 
   assignedTasks HousekeepingTask[]
+
+  @@index([lastName, firstName])
+  @@index([phone])
+  @@index([deactivatedAt])
+  @@index([createdAt])
 }

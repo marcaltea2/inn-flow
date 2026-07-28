@@ -7,11 +7,11 @@ import { GuestsTable } from "./_components/guests-table";
 export default async function AmenitiesPage() {
 const session = await auth();
 
-  if (!session?.user || !hasPermission(session.user.role, "amenity", "manage")) {
+  if (!session?.user || !hasPermission(session.user.role, "guest", "view")) {
     redirect("/");
   }
 
-  const canManage = hasPermission(session.user.role, "amenity", "manage");
+  const canManage = hasPermission(session.user.role, "guest", "manage");
 
   return (
     <div className="flex flex-col gap-6 p-6">

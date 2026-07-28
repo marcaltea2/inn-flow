@@ -73,6 +73,17 @@ export async function updateAmenity(
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      const target =
+        (err.meta?.target as string[] | undefined)?.join(", ") ?? "field";
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: `Amenity with this ${target} already exists.`,
+      });
+    }
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2025"
     ) {
       throw new TRPCError({

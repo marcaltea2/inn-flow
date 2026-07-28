@@ -6,7 +6,7 @@ import { RoomTypesTable } from "./_components/room-types-table";
 export default async function RoomTypesPage() {
   const session = await auth();
 
-  if (!session?.user || !hasPermission(session.user.role, "roomType", "manage")) {
+  if (!session?.user || !hasPermission(session.user.role, "roomType", "view")) {
     redirect("/");
   }
 

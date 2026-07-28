@@ -6,11 +6,11 @@ import { RoomsTable } from "./_components/rooms-table";
 export default async function page() {
   const session = await auth();
 
-  if (!session?.user || !hasPermission(session.user.role, "staff", "view")) {
+  if (!session?.user || !hasPermission(session.user.role, "room", "view")) {
     redirect("/");
   }
 
-  const canManage = hasPermission(session.user.role, "roomType", "manage");
+  const canManage = hasPermission(session.user.role, "room", "manage");
 
   return (
     <div className="flex flex-col gap-6 p-6">

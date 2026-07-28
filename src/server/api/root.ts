@@ -6,6 +6,7 @@ import { guestRouter } from "./routers/guest";
 import { amenityRouter } from "./routers/amenity";
 import { roomTypeRouter } from "./routers/room-type";
 import { ratePlanRouter } from "./routers/rate-plan";
+import { promotionRouter } from "./routers/promotion";
 /**
  * This is the primary router for your server.
  *
@@ -19,6 +20,7 @@ export const appRouter = createTRPCRouter({
   amenity: amenityRouter,
   roomType: roomTypeRouter,
   ratePlan: ratePlanRouter,
+  promotion: promotionRouter,
 });
 
 // export type definition of API
