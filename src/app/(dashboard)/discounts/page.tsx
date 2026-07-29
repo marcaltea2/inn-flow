@@ -1,7 +1,7 @@
 import { auth } from "~/server/auth";
 import { redirect } from "next/navigation";
 import { hasPermission } from "~/server/api/rbac";
-import { DiscountsTable } from "./_components/discounts-table-dialog";
+import { DiscountsTable } from "./_components/discounts-table";
 
 export default async function DiscountsPage() {
   const session = await auth();

@@ -71,7 +71,7 @@ export async function updateDiscount(
       where: { id: discountId },
       data: {
         name: name,
-        code: code,
+        code: code ?? null,
         valueType: valueType,
         value: value,
         requiresApproval: requiresApproval,

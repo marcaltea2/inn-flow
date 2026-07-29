@@ -76,7 +76,7 @@ model Tax {
   deactivatedAt    DateTime?
   deactivatedById  String?
   createdById      String?
-  updatedById      String
+  updatedById      String?
   createdAt        DateTime         @default(now())
   updatedAt        DateTime         @updatedAt
   reservationTaxes ReservationTax[]

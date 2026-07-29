@@ -105,7 +105,6 @@ export function DiscountsTable({ canManage }: { canManage: boolean }) {
               <TableHead>Code</TableHead>
               <TableHead>Value</TableHead>
               <TableHead>Approval</TableHead>
-              <TableHead>Uses</TableHead>
               <TableHead>Status</TableHead>
               {canManage && <TableHead className="w-10" />}
             </TableRow>

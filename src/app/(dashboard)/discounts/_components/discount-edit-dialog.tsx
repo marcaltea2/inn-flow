@@ -87,7 +87,7 @@ export function DiscountEditDialog({
             <Label htmlFor="name">Name</Label>
             <Input
               id="name"
-              placeholder="e.g. Summer Getaway"
+              placeholder="e.g. Senior Citizen"
               {...form.register("name")}
               autoComplete="off"
             />
@@ -99,7 +99,7 @@ export function DiscountEditDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="code">Promo code</Label>
+            <Label htmlFor="code">Discount code</Label>
             <Input
               id="code"
               placeholder="e.g. SENIOR20"

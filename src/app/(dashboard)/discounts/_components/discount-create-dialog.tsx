@@ -96,7 +96,7 @@ export function DiscountCreateDialog({
           </div>
 
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="code">Promo code</Label>
+            <Label htmlFor="code">Discount code</Label>
             <Input
               id="code"
               placeholder="e.g. SENIOR20"

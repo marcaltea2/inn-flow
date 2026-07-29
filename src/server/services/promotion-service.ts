@@ -83,7 +83,7 @@ export async function updatePromotion(
       where: { id: promotionId },
       data: {
         name: name,
-        code: code,
+        code: code ?? null,
         valueType: valueType,
         value: value,
         maxUses: maxUses ?? null,
