@@ -3,10 +3,10 @@ import { redirect } from "next/navigation";
 import { hasPermission } from "~/server/api/rbac";
 import { RatePlanTable } from "./_components/rate-plans-table";
 
-export default async function page() {
+export default async function RatePlansPage() {
   const session = await auth();
 
-  if (!session?.user || !hasPermission(session.user.role, "ratePlan", "manage")) {
+  if (!session?.user || !hasPermission(session.user.role, "ratePlan", "view")) {
     redirect("/");
   }
 

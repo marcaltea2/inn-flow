@@ -46,18 +46,19 @@ export async function createRatePlan(
         effectiveFrom: data.effectiveFrom ? new Date(data.effectiveFrom) : null,
         effectiveTo: data.effectiveTo ? new Date(data.effectiveTo) : null,
         createdById: createdByUserId,
-        updatedById: createdByUserId,
       },
       select: ratePlanSelect,
     });
   } catch (err) {
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
-      err.code === "P2003"
+      err.code === "P2002"
     ) {
+      const target =
+        (err.meta?.target as string[] | undefined)?.join(", ") ?? "field";
       throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: "Room type not found.",
+        code: "CONFLICT",
+        message: `Rate plan with this ${target} already exists.`,
       });
     }
     throw err;
@@ -91,12 +92,23 @@ export async function updateRatePlan(
         durationHours,
         daysOfWeek,
         effectiveFrom: effectiveFrom ? new Date(effectiveFrom) : null,
-        effectiveTo: effectiveTo ?  new Date(effectiveTo) : null,
+        effectiveTo: effectiveTo ? new Date(effectiveTo) : null,
         updatedById: updatedByUserId,
       },
       select: ratePlanSelect,
     });
   } catch (err) {
+    if (
+      err instanceof Prisma.PrismaClientKnownRequestError &&
+      err.code === "P2002"
+    ) {
+      const target =
+        (err.meta?.target as string[] | undefined)?.join(", ") ?? "field";
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: `Rate plan with this ${target} already exists.`,
+      });
+    }
     if (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === "P2025"

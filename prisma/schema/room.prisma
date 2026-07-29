@@ -14,25 +14,36 @@ model Room {
   updatedById       String?
   deactivatedAt     DateTime? // null = active; set when an admin deactivates this staff member (§9.5 Phase 1 Day 8)
   deactivatedById   String?
+
+  @@index([roomTypeId])
+  @@index([status])
+  @@index([isActive])
+  @@index([deactivatedAt])
+  @@index([roomTypeId, status])
+  @@index([isActive, status])
 }
 
 model RoomType {
-  id               String      @id @default(cuid())
-  name             String // e.g. "Standard Queen", "Deluxe Suite"
+  id               String        @id @default(cuid())
+  name             String        @unique // e.g. "Standard Queen", "Deluxe Suite"
   maxAdults        Int
-  maxChildren      Int         @default(0)
+  maxChildren      Int           @default(0)
   description      String?
-  isActive         Boolean     @default(true)
-  amenities        Amenity[]   @relation("RoomTypeAmenities")
+  isActive         Boolean       @default(true)
+  amenities        Amenity[]     @relation("RoomTypeAmenities")
   rooms            Room[]
   ratePlans        RatePlan[]
   bedConfiguration BedConfig[]
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
+  reservations     Reservation[]
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
   createdById      String? // nullable — see §4.3 audit-field convention
   updatedById      String?
   deactivatedAt    DateTime? // null = active; set when an admin deactivates this staff member (§9.5 Phase 1 Day 8)
   deactivatedById  String?
+
+  @@index([isActive])
+  @@index([deactivatedAt])
 }
 
 model Amenity {
@@ -48,6 +59,10 @@ model Amenity {
   updatedById     String?
   deactivatedAt   DateTime? // null = active; set when an admin deactivates this staff member (§9.5 Phase 1 Day 8)
   deactivatedById String?
+
+  @@index([category])
+  @@index([isGuestFacing])
+  @@index([deactivatedAt])
 }
 
 model BedConfig {
@@ -56,4 +71,6 @@ model BedConfig {
   roomType   RoomType @relation(fields: [roomTypeId], references: [id])
   bedType    BedType
   quantity   Int      @default(1)
+
+  @@index([roomTypeId])
 }

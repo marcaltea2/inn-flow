@@ -1,34 +1,60 @@
 model Folio {
-  id            String   @id @default(cuid())
-  reservationId String   @unique
-  openedAt      DateTime @default(now())
+  id            String      @id @default(cuid())
+  reservationId String      @unique
+  openedAt      DateTime    @default(now())
   closedAt      DateTime?
   reservation   Reservation @relation(fields: [reservationId], references: [id])
   status        FolioStatus @default(OPEN)
   charges       Charge[]
   payments      Payment[]
+
+  @@index([status])
+  @@index([openedAt])
+  @@index([closedAt])
 }
 
 model Charge {
-  id         String     @id @default(cuid())
-  folioId    String
-  type       ChargeType
-  amount     Decimal    @db.Money // PREPAYMENT_CREDIT is posted as a negative amount at check-in
-  postedAt   DateTime   @default(now())
-  postedById String?
-  folio      Folio      @relation(fields: [folioId], references: [id])
+  id          String     @id @default(cuid())
+  folioId     String
+  type        ChargeType
+  description String
+  quantity    Decimal    @default(1)
+  unitPrice   Decimal    @db.Decimal(10, 2)
+  amount      Decimal    @db.Decimal(10, 2) // PREPAYMENT_CREDIT is posted as a negative amount at check-in
+  postedAt    DateTime   @default(now())
+  postedById  String?
+  folio       Folio      @relation(fields: [folioId], references: [id])
+
+  @@index([folioId])
+  @@index([type])
+  @@index([postedAt])
 }
 
 model Payment {
-  id                    String   @id @default(cuid())
+  id                    String                 @id @default(cuid())
   folioId               String?
+  folio                 Folio?                 @relation(fields: [folioId], references: [id])
   reservationId         String?
-  amount                Decimal  @db.Money
+  reservation           Reservation?           @relation(fields: [reservationId], references: [id])
+  amount                Decimal                @db.Decimal(10, 2)
   method                PaymentMethod
+  paymentProvider       PaymentProvider?
+  providerTransactionId String?                @unique // set for PAYMENT rows; also doubles as webhook idempotency key
+  providerRefundId      String?                @unique // set for REFUND rows
+  referenceNumber       String?
+  remarks               String?
   type                  PaymentTransactionType @default(PAYMENT)
-  stripePaymentIntentId String?  @unique // set for PAYMENT rows; also doubles as webhook idempotency key
-  stripeRefundId        String?  @unique // set for REFUND rows
-  paidAt                DateTime @default(now())
-  folio                 Folio?       @relation(fields: [folioId], references: [id])
-  reservation           Reservation? @relation(fields: [reservationId], references: [id])
+  status                PaymentStatus          @default(PAID)
+  receivedById          String?
+  paidAt                DateTime               @default(now())
+  createdAt             DateTime               @default(now())
+
+  @@index([folioId])
+  @@index([reservationId])
+  @@index([method])
+  @@index([paymentProvider])
+  @@index([status])
+  @@index([type])
+  @@index([paidAt])
+  @@index([receivedById])
 }

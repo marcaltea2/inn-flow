@@ -1,20 +1,85 @@
 model RatePlan {
-    id              String      @id @default(cuid())
-    roomTypeId      String
-    roomType        RoomType    @relation(fields: [roomTypeId], references: [id])
-    name            String
-    rateType        RateType
-    rate            Decimal     @db.Decimal(10, 2)
-    excessHourRate  Decimal?     @db.Decimal(10, 2)
-    durationHours   Int?
-    daysOfWeek      DayOfWeek[]
-    effectiveFrom   DateTime?
-    effectiveTo     DateTime?
-    createdAt       DateTime    @default(now())
-    updatedAt       DateTime    @updatedAt
-    createdById     String?
-    updatedById     String?
-    deactivatedAt   DateTime?
-    deactivatedById String?
-    reservationRates ReservationRate[]
+  id               String            @id @default(cuid())
+  roomTypeId       String
+  roomType         RoomType          @relation(fields: [roomTypeId], references: [id])
+  name             String            @unique
+  rateType         RateType
+  rate             Decimal           @db.Decimal(10, 2)
+  excessHourRate   Decimal?          @db.Decimal(10, 2)
+  durationHours    Int?
+  daysOfWeek       DayOfWeek[]
+  effectiveFrom    DateTime?
+  effectiveTo      DateTime?
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+  createdById      String?
+  updatedById      String?
+  deactivatedAt    DateTime?
+  deactivatedById  String?
+  reservationRates ReservationRate[]
+
+  @@index([roomTypeId])
+  @@index([roomTypeId, rateType])
+  @@index([effectiveFrom, effectiveTo])
+  @@index([deactivatedAt])
+}
+
+model Promotion {
+  id                    String                 @id @default(cuid())
+  name                  String
+  code                  String?                @unique
+  valueType             ValueType
+  value                 Decimal                @db.Decimal(10, 2)
+  bookingStart          DateTime?
+  bookingEnd            DateTime?
+  stayStart             DateTime?
+  stayEnd               DateTime?
+  maxUses               Int?
+  deactivatedAt         DateTime?
+  deactivatedById       String?
+  createdById           String?
+  updatedById           String?
+  createdAt             DateTime               @default(now())
+  updatedAt             DateTime               @updatedAt
+  reservationPromotions ReservationPromotion[]
+
+  @@index([bookingStart, bookingEnd])
+  @@index([stayStart, stayEnd])
+  @@index([deactivatedAt])
+}
+
+model Discount {
+  id                   String                @id @default(cuid())
+  name                 String                @unique
+  code                 String?               @unique
+  valueType            ValueType
+  value                Decimal               @db.Decimal(10, 2)
+  requiresApproval     Boolean               @default(false)
+  deactivatedAt        DateTime?
+  deactivatedById      String?
+  createdById          String?
+  updatedById          String?
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
+  reservationDiscounts ReservationDiscount[]
+
+  @@index([requiresApproval])
+  @@index([deactivatedAt])
+}
+
+model Tax {
+  id               String           @id @default(cuid())
+  name             String           @unique
+  code             String?          @unique
+  valueType        ValueType
+  value            Decimal          @db.Decimal(10, 2)
+  deactivatedAt    DateTime?
+  deactivatedById  String?
+  createdById      String?
+  updatedById      String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  reservationTaxes ReservationTax[]
+
+  @@index([deactivatedAt])
 }
