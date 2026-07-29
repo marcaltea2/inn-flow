@@ -4,7 +4,7 @@ import { hasPermission } from "~/server/api/rbac";
 import { GuestsTable } from "./_components/guests-table";
 
 
-export default async function AmenitiesPage() {
+export default async function GuestsPage() {
 const session = await auth();
 
   if (!session?.user || !hasPermission(session.user.role, "guest", "view")) {

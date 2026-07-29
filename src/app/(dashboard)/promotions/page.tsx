@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { hasPermission } from "~/server/api/rbac";
 import { PromotionTable } from "./_components/promotions-table";
 
-export default async function page() {
+export default async function PromotionsPage() {
   const session = await auth();
 
   if (

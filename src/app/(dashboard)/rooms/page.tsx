@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { hasPermission } from "~/server/api/rbac";
 import { RoomsTable } from "./_components/rooms-table";
 
-export default async function page() {
+export default async function RoomsPage() {
   const session = await auth();
 
   if (!session?.user || !hasPermission(session.user.role, "room", "view")) {
