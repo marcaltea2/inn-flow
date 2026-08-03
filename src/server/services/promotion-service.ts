@@ -26,6 +26,7 @@ const promotionSelect = {
   },
 } satisfies Prisma.PromotionSelect;
 
+
 export async function createPromotion(
   data: CreatePromotionInput,
   createdByUserId: string,
@@ -138,21 +139,21 @@ export async function setPromotionActive(
       });
     }
 
-    const activeReservationCount = await db.reservation.count({
-      where: {
-        status: { in: ["CONFIRMED", "CHECKED_IN"] },
-        reservationPromotions: {
-          some: { promotionId },
-        },
-      },
-    });
+    // const activeReservationCount = await db.reservation.count({
+    //   where: {
+    //     status: { in: ["CONFIRMED", "CHECKED_IN"] },
+    //     reservationPromotions: {
+    //       some: { promotionId },
+    //     },
+    //   },
+    // });
 
-    if (activeReservationCount > 0) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
-      });
-    }
+    // if (activeReservationCount > 0) {
+    //   throw new TRPCError({
+    //     code: "CONFLICT",
+    //     message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
+    //   });
+    // }
   }
 
   return db.promotion.update({

@@ -8,7 +8,7 @@ import type {
   UpdateWalkInGuestInput,
   CompleteGuestRegistrationCardInput,
   GetAllGuestsInput,
-  // CreateOnlineGuestInput
+  SearchGuestInput,
 } from "../validations/guest-validation";
 import { issueVerificationEmail } from "~/server/services/email-verification";
 import { ReservationStatus } from "@prisma/client";
@@ -29,6 +29,14 @@ const registeredGuestSelect = {
     },
   },
 } satisfies Prisma.UserSelect;
+
+const guestSearchSelect = {
+  id: true,
+  firstName: true,
+  lastName: true,
+  email: true,
+  phone: true,
+} satisfies Prisma.GuestSelect;
 
 // Projection for a Guest record itself (walk-in, checkout, or portal)
 const guestSelect = {
@@ -267,64 +275,19 @@ export async function getGuestById(guestId: string) {
   return guest;
 }
 
-
-// export async function createOnlineGuest(
-//   guestData: CreateOnlineGuestInput,
-//   reservationData: { roomId: string; ratePlanId: string; checkInDate: Date; checkOutDate: Date },
-// ) {
-//   return db.$transaction(async (tx) => {
-//     // Reuse an existing Guest if this email has booked before, instead of creating a duplicate
-//     let guest = await tx.guest.findFirst({
-//       where: { email: guestData.email },
-//     });
-
-//     if (!guest) {
-//       guest = await tx.guest.create({
-//         data: {
-//           firstName: guestData.firstName,
-//           lastName: guestData.lastName,
-//           email: guestData.email,
-//           phone: guestData.phone,
-//         },
-//       });
-//     }
-
-//     await checkRoomAvailability(
-//       tx,
-//       reservationData.roomId,
-//       reservationData.checkInDate,
-//       reservationData.checkOutDate,
-//     );
-
-//     const ratePlan = await tx.ratePlan.findUnique({
-//       where: { id: reservationData.ratePlanId },
-//     });
-//     if (!ratePlan) {
-//       throw new TRPCError({ code: "NOT_FOUND", message: "Rate plan not found." });
-//     }
-
-//     const reservation = await tx.reservation.create({
-//       data: {
-//         roomId: reservationData.roomId,
-//         guestId: guest.id,
-//         ratePlanId: reservationData.ratePlanId,
-//         checkInDate: reservationData.checkInDate,
-//         checkOutDate: reservationData.checkOutDate,
-//         status: ReservationStatus.CONFIRMED,
-//         createdById: guest.id, // or a system/portal identifier — see note below
-//         updatedById: guest.id,
-//       },
-//     });
-
-//     await tx.statusHistory.create({
-//       data: {
-//         reservationId: reservation.id,
-//         fromStatus: null,
-//         toStatus: ReservationStatus.CONFIRMED,
-//         changedById: guest.id,
-//       },
-//     });
-
-//     return reservation;
-//   });
-// }
+export async function searchGuests(data: SearchGuestInput) {
+  return db.guest.findMany({
+    where: {
+      deactivatedAt: null,
+      OR: [
+        { firstName: { contains: data.query, mode: "insensitive" } },
+        { lastName: { contains: data.query, mode: "insensitive" } },
+        { email: { contains: data.query, mode: "insensitive" } },
+        { phone: { contains: data.query, mode: "insensitive" } },
+      ],
+    },
+    select: guestSearchSelect,
+    orderBy: { firstName: "asc" },
+    take: 10,
+  });
+}

@@ -1,13 +1,7 @@
 export const permissions = {
   reservation: {
     view: ["ADMIN", "MANAGER", "FRONT_DESK", "HOUSEKEEPING"],
-    create: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    edit: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    cancel: ["ADMIN", "MANAGER"],
-    checkIn: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    checkOut: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    assignRoom: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    extendStay: ["ADMIN", "MANAGER", "FRONT_DESK"],
+    manage: ["ADMIN", "MANAGER", "FRONT_DESK"],
   },
   billing: {
     view: ["ADMIN", "MANAGER", "FRONT_DESK"],
@@ -17,9 +11,7 @@ export const permissions = {
     void: ["ADMIN"],
   },
   folio: {
-    view: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    open: ["ADMIN", "MANAGER", "FRONT_DESK"],
-    close: ["ADMIN", "MANAGER", "FRONT_DESK"],
+    manage: ["ADMIN", "MANAGER", "FRONT_DESK"],
   },
   room: {
     view: ["ADMIN", "MANAGER", "FRONT_DESK", "HOUSEKEEPING"],

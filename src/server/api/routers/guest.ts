@@ -8,6 +8,7 @@ import {
   completeGuestRegistrationCardSchema,
   getAllGuestsSchema,
   setGuestActiveSchema,
+  searchGuestSchema,
 } from "~/server/validations/guest-validation";
 import {
   createWalkinGuest,
@@ -17,6 +18,7 @@ import {
   getAllGuests,
   getGuestById,
   setGuestActive,
+  searchGuests,
 } from "~/server/services/guest-service";
 import { z } from "zod";
 
@@ -48,5 +50,11 @@ export const guestRouter = createTRPCRouter({
   setActive: permissionProcedure("guest", "manage")
     .input(setGuestActiveSchema)
     .mutation(({ input, ctx }) => setGuestActive(input.roomId, input.isActive, ctx.session.user.id)),
+
+  searchGuests: permissionProcedure("guest", "manage")
+    .input(searchGuestSchema)
+    .query(({ input }) => searchGuests(input)),
+
+
 
 });

@@ -12,6 +12,7 @@ model Reservation {
   actualCheckOutAt      DateTime? // real timestamp when check-out was processed
   checkedInById         String? // staff who processed check-in
   checkedOutById        String? // staff who processed check-out
+  durationHours         Int? // only set for HOURLY reservations; null for NIGHTLY
   status                ReservationStatus      @default(PENDING)
   adults                Int
   children              Int                    @default(0)
@@ -26,6 +27,7 @@ model Reservation {
   updatedById           String?
   bookingSource         BookingSource          @default(FRONT_DESK)
   paymentStatus         PaymentStatus          @default(UNPAID)
+  reservationType       RateType
   holdExpiresAt         DateTime? // set only for ONLINE + PENDING; cron sweep releases the room if passed
   payments              Payment[] // prepayments made before check-in / before a Folio exists
   folio                 Folio?

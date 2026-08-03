@@ -22,6 +22,7 @@ enum BookingSource {
 enum PaymentStatus {
   UNPAID
   PAID
+  PARTIALLY_PAID
   FAILED
   VOIDED
   REFUNDED
@@ -35,11 +36,16 @@ enum FolioStatus {
 
 enum ChargeType {
   ROOM
+  EXTRA_BED
   MINIBAR
-  SERVICE
+  LAUNDRY
+  ROOM_SERVICE
+  LATE_CHECKOUT
+  DAMAGE
   TAX
   ADJUSTMENT
   PREPAYMENT_CREDIT
+  OTHER
 }
 
 enum PaymentMethod {
