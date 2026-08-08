@@ -49,13 +49,6 @@ export function DeactivateDiscountDialog({
             {isActive ? (
               <>
                 It will no longer be selectable when assigning discounts to reservations. Existing discounts keep their history.
-                {discount._count.reservationDiscounts > 0 && (
-                  <span className="text-destructive mt-2 block font-medium">
-                    Currently assigned to {discount._count.reservationDiscounts} reservation
-                    {discount._count.reservationDiscounts === 1 ? "" : "s"} — you&apos;ll
-                    need to unassign it there first.
-                  </span>
-                )}
               </>
             ) : (
               "It will become available again for assigning to a reservations."
@@ -65,7 +58,7 @@ export function DeactivateDiscountDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            disabled={mutation.isPending || discount._count.reservationDiscounts > 0}
+            disabled={mutation.isPending}
             onClick={() =>
               mutation.mutate({ discountId: discount.id, isActive: !isActive })
             }

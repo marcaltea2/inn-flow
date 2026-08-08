@@ -31,6 +31,7 @@ import { PromotionCreateDialog } from "./promotion-create-dialog";
 import { PromotionEditDialog } from "./promotion-edit-dialog";
 import { DeactivatePromotionDialog } from "./deactivate-promotion-dialog";
 import { ValueType } from "@prisma/client";
+import { formatDateRange } from "~/lib/format-date-range";
 
 type Promotion = RouterOutputs["promotion"]["getAll"]["promotions"][number];
 
@@ -43,19 +44,6 @@ function formatPromotionValue(promotion: Promotion) {
         style: "currency",
         currency: "PHP",
       }).format(Number(promotion.value));
-}
-
-function formatDateRange(start: Date | null, end: Date | null) {
-  if (!start && !end) return "Always";
-  const fmt = (d: Date) =>
-    d.toLocaleDateString("en-PH", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-  if (start && end) return `${fmt(start)} – ${fmt(end)}`;
-  if (start) return `From ${fmt(start)}`;
-  return `Until ${fmt(end!)}`;
 }
 
 export function PromotionTable({ canManage }: { canManage: boolean }) {

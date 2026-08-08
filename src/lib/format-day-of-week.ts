@@ -15,10 +15,4 @@ export function formatDaysOfWeek(days: DayOfWeek[]) {
   return days.map((d) => DAY_ABBREVIATIONS[d]).join(", ");
 }
 
-export function formatRateType(rateType: string) {
-  return rateType.charAt(0) + rateType.slice(1).toLowerCase();
-}
 
-export function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency: "PHP" }).format(amount);
-}

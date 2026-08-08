@@ -49,13 +49,6 @@ export function DeactivateTaxDialog({
             {isActive ? (
               <>
                 It will no longer be selectable when assigning taxes to reservations. Existing taxes keep their history.
-                {tax._count.reservationTaxes > 0 && (
-                  <span className="text-destructive mt-2 block font-medium">
-                    Currently assigned to {tax._count.reservationTaxes} reservation
-                    {tax._count.reservationTaxes === 1 ? "" : "s"} — you&apos;ll
-                    need to unassign it there first.
-                  </span>
-                )}
               </>
             ) : (
               "It will become available again for assigning to a reservations."
@@ -65,7 +58,7 @@ export function DeactivateTaxDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            disabled={mutation.isPending || tax._count.reservationTaxes > 0}
+            disabled={mutation.isPending}
             onClick={() =>
               mutation.mutate({ taxId: tax.id, isActive: !isActive })
             }

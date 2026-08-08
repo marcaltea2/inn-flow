@@ -118,21 +118,21 @@ export async function setTaxActive(
       });
     }
 
-    const activeReservationCount = await db.reservation.count({
-      where: {
-        status: { in: ["CONFIRMED", "CHECKED_IN"] },
-        reservationTaxes: {
-          some: { taxId },
-        },
-      },
-    });
+    // const activeReservationCount = await db.reservation.count({
+    //   where: {
+    //     status: { in: ["CONFIRMED", "CHECKED_IN"] },
+    //     reservationTaxes: {
+    //       some: { taxId },
+    //     },
+    //   },
+    // });
 
-    if (activeReservationCount > 0) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
-      });
-    }
+    // if (activeReservationCount > 0) {
+    //   throw new TRPCError({
+    //     code: "CONFLICT",
+    //     message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
+    //   });
+    // }
   }
 
   return db.tax.update({

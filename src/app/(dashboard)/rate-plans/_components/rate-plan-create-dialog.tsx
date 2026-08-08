@@ -28,7 +28,7 @@ import {
   SelectValue,
 } from "~/components/ui/select";
 import { cn } from "~/lib/utils";
-import { formatRateType } from "~/lib/format-rate-plan";
+import { formatString } from "~/lib/format-string";
 
 function DayToggle({
   value,
@@ -185,7 +185,7 @@ const form = useForm<CreateRatePlanFormInput>({
                 <SelectContent>
                   {Object.values(RateType).map((rt) => (
                     <SelectItem key={rt} value={rt}>
-                      {formatRateType(rt)}
+                      {formatString(rt)}
                     </SelectItem>
                   ))}
                 </SelectContent>

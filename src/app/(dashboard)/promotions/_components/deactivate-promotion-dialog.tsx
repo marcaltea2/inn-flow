@@ -49,13 +49,6 @@ export function DeactivatePromotionDialog({
             {isActive ? (
               <>
                 It will no longer be selectable when assigning promotions to reservations. Existing promotions keep their history.
-                {promotion._count.reservationPromotions > 0 && (
-                  <span className="text-destructive mt-2 block font-medium">
-                    Currently assigned to {promotion._count.reservationPromotions} reservation
-                    {promotion._count.reservationPromotions === 1 ? "" : "s"} — you&apos;ll
-                    need to unassign it there first.
-                  </span>
-                )}
               </>
             ) : (
               "It will become available again for assigning to a reservations."
@@ -65,7 +58,7 @@ export function DeactivatePromotionDialog({
         <AlertDialogFooter>
           <AlertDialogCancel>Cancel</AlertDialogCancel>
           <AlertDialogAction
-            disabled={mutation.isPending || promotion._count.reservationPromotions > 0}
+            disabled={mutation.isPending}
             onClick={() =>
               mutation.mutate({ promotionId: promotion.id, isActive: !isActive })
             }

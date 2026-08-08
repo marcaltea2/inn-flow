@@ -24,7 +24,9 @@ import {
 import { RatePlanCreateDialog } from "./rate-plan-create-dialog";
 import { RatePlanEditDialog } from "./rate-plan-edit-dialog";
 import { DeactivateRatePlanDialog } from "./deactivate-rate-plan-dialog";
-import { formatDaysOfWeek, formatRateType, formatCurrency } from "~/lib/format-rate-plan";
+import { formatDaysOfWeek } from "~/lib/format-day-of-week";
+import { formatString } from "~/lib/format-string";
+import { formatCurrency } from "~/lib/format-currency";
 
 type RatePlan = RouterOutputs["ratePlan"]["getAll"]["ratePlans"][number];
 
@@ -117,7 +119,7 @@ export function RatePlanTable({ canManage }: { canManage: boolean }) {
                     {plan.roomType?.name ?? "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline">{formatRateType(plan.rateType)}</Badge>
+                    <Badge variant="outline">{formatString(plan.rateType)}</Badge>
                   </TableCell>
                   <TableCell>
                     {formatCurrency(Number(plan.rate))}

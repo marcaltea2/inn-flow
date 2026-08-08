@@ -122,21 +122,21 @@ export async function setDiscountActive(
       });
     }
 
-    const activeReservationCount = await db.reservation.count({
-      where: {
-        status: { in: ["CONFIRMED", "CHECKED_IN"] },
-        reservationDiscounts: {
-          some: { discountId },
-        },
-      },
-    });
+    // const activeReservationCount = await db.reservation.count({
+    //   where: {
+    //     status: { in: ["CONFIRMED", "CHECKED_IN"] },
+    //     reservationDiscounts: {
+    //       some: { discountId },
+    //     },
+    //   },
+    // });
 
-    if (activeReservationCount > 0) {
-      throw new TRPCError({
-        code: "CONFLICT",
-        message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
-      });
-    }
+    // if (activeReservationCount > 0) {
+    //   throw new TRPCError({
+    //     code: "CONFLICT",
+    //     message: `Cannot deactivate — still used by ${activeReservationCount} active reservation(s).`,
+    //   });
+    // }
   }
 
   return db.discount.update({
@@ -190,4 +190,12 @@ export async function getDiscountById(discountId: string) {
   }
 
   return discount;
+}
+
+export async function getActiveDiscounts() {
+  return db.discount.findMany({
+    where: { deactivatedAt: null },
+    select: discountSelect,
+    orderBy: { name: "asc" },
+  });
 }

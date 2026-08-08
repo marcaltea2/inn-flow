@@ -65,7 +65,7 @@ model Discount {
 
   @@index([requiresApproval])
   @@index([deactivatedAt])
-}
+} 
 
 model Tax {
   id               String           @id @default(cuid())

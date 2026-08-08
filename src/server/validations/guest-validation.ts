@@ -90,6 +90,11 @@ export const setGuestActiveSchema = z.object({
     invalid_type_error: "isActive must be true or false.",
   }),
 });
+
+export const searchGuestSchema = z.object({
+  query: z.string().trim().min(1, "Search query is required."),
+});
+
 export const getAllGuestsSchema = z
   .object({
     search: z.string().trim().optional(),
@@ -115,3 +120,5 @@ export type CompleteGuestRegistrationCardInput = z.infer<typeof completeGuestReg
 export type RegisterGuestFormInput = z.infer<typeof registerGuestFormSchema>;
 export type RegisterGuestInput = z.infer<typeof registerGuestSchema>;
 export type CreateOnlineGuestInput = z.infer<typeof createOnlineGuestSchema>;
+export type SearchGuestFormInput = z.input<typeof searchGuestSchema>;
+export type SearchGuestInput = z.output<typeof searchGuestSchema>;

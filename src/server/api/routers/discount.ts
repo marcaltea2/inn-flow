@@ -12,6 +12,7 @@ import {
   getAllDiscounts,
   getDiscountById,
   setDiscountActive,
+  getActiveDiscounts,
 } from "~/server/services/discount-service";
 import { z } from "zod";
 
@@ -34,5 +35,11 @@ export const discountRouter = createTRPCRouter({
 
   setActive: permissionProcedure("discount", "manage")
     .input(setDiscountActiveSchema)
-    .mutation(({ input, ctx }) => setDiscountActive(input.discountId, input.isActive, ctx.session.user.id)),
+    .mutation(({ input, ctx }) =>
+      setDiscountActive(input.discountId, input.isActive, ctx.session.user.id),
+    ),
+
+  getActive: permissionProcedure("reservation", "manage").query(() =>
+    getActiveDiscounts(),
+  ),
 });
