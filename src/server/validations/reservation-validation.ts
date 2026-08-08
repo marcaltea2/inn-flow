@@ -13,6 +13,7 @@ const reservationBaseSchema = z.object({
   children: z.coerce.number().int().min(0).default(0),
   bookingSource: z.nativeEnum(BookingSource).default(BookingSource.FRONT_DESK),
   reservationType: z.nativeEnum(RateType).default(RateType.NIGHTLY),
+  discountId: z.string().cuid().nullable().default(null),
 });
 
 const availabilityRefine = (
@@ -94,8 +95,7 @@ const reservationRefine = (
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["durationHours"],
-        message:
-          "Duration is only applicable for hourly reservations.",
+        message: "Duration is only applicable for hourly reservations.",
       });
     }
 
@@ -134,10 +134,7 @@ const reservationRefine = (
       });
     }
 
-    if (
-      data.durationHours !== undefined &&
-      data.durationHours > 24
-    ) {
+    if (data.durationHours !== undefined && data.durationHours > 24) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["durationHours"],

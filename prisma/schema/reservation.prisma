@@ -12,7 +12,7 @@ model Reservation {
   actualCheckOutAt      DateTime? // real timestamp when check-out was processed
   checkedInById         String? // staff who processed check-in
   checkedOutById        String? // staff who processed check-out
-  durationHours         Int? // only set for HOURLY reservations; null for NIGHTLY
+  // durationHours         Int? // only set for HOURLY reservations; null for NIGHTLY
   status                ReservationStatus      @default(PENDING)
   adults                Int
   children              Int                    @default(0)

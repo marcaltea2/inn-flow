@@ -32,7 +32,9 @@ import { getRoomTypeById } from "./room-type-service";
 import type {
   ReservationPricingResult,
   ReservationUpdateData,
-  BuildReservationPricingInput,
+  ReservationPricingRequest,
+  BuildReservationDatesInput,
+  BuildReservationDatesResult,
 } from "../types/reservation-types";
 import { addHours } from "date-fns";
 import type { ReservationRate } from "../types/reservation-types";
@@ -40,18 +42,6 @@ import { BookingSource } from "@prisma/client";
 
 export const HOTEL_CHECK_IN_HOUR = 14; // 2:00 PM
 export const HOTEL_CHECK_OUT_HOUR = 12; // 12:00 PM
-
-export interface BuildReservationDatesInput {
-  reservationType: RateType;
-  checkInDate: Date;
-  checkOutDate?: Date;
-  durationHours?: number;
-}
-
-export interface BuildReservationDatesResult {
-  checkInDate: Date;
-  checkOutDate: Date;
-}
 
 export async function createReservation(
   data: CreateReservationInput,
@@ -151,13 +141,9 @@ export async function extendReservation(
   }
 
   const pricing = await buildReservationPricing({
-    guestId: reservation.guestId,
     roomTypeId: reservation.roomTypeId,
     checkInDate: reservation.checkInDate,
     checkOutDate: data.newCheckOutDate,
-    adults: reservation.adults,
-    children: reservation.children,
-    bookingSource: reservation.bookingSource,
     reservationType: reservation.reservationType,
     excludeReservationId: reservation.id,
   });
@@ -470,7 +456,7 @@ export function buildReservationDates(
 }
 
 export async function buildReservationPricing(
-  data: BuildReservationPricingInput,
+  data: ReservationPricingRequest,
 ): Promise<ReservationPricingResult> {
   //
   // 1. Compute reservation dates
@@ -479,7 +465,6 @@ export async function buildReservationPricing(
     reservationType: data.reservationType,
     checkInDate: data.checkInDate,
     checkOutDate: data.checkOutDate,
-    durationHours: data.durationHours,
   });
 
   //
@@ -536,7 +521,7 @@ export async function buildReservationPricing(
   //
   // 5. Discounts
   //
-  const discounts = await getApplicableDiscounts([]);
+  const discounts = await getApplicableDiscounts(data.discountId ? [data.discountId] : []);
 
   //
   // 6. Taxes
@@ -972,4 +957,10 @@ export async function getHourlyOptions(roomTypeId: string, checkInDate: Date) {
       ratePlanId: p.id,
     }))
     .sort((a, b) => a.durationHours - b.durationHours);
+}
+
+export async function previewReservationPricing(
+  data: ReservationPricingRequest,
+) {
+  return buildReservationPricing(data);
 }

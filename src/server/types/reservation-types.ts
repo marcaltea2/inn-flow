@@ -2,7 +2,6 @@ import type { Prisma } from "@prisma/client";
 import type { ValueType } from "@prisma/client";
 import type { BookingSource } from "@prisma/client";
 import type { RateType } from "@prisma/client";
-import type { CreateReservationInput } from "../validations/reservation-validation";
 
 // Promotions
 export interface PromotionLike {
@@ -123,6 +122,24 @@ export type ReservationUpdateData = {
   reservationType: RateType;
 };
 
-export interface BuildReservationPricingInput extends CreateReservationInput {
+export interface ReservationPricingRequest {
+  roomTypeId: string;
+  reservationType: RateType;
+  checkInDate: Date;
+  checkOutDate?: Date;
+  durationHours?: number;
+  discountId?: string | null;
   excludeReservationId?: string;
+}
+
+export interface BuildReservationDatesInput {
+  reservationType: RateType;
+  checkInDate: Date;
+  checkOutDate?: Date;
+  durationHours?: number;
+}
+
+export interface BuildReservationDatesResult {
+  checkInDate: Date;
+  checkOutDate: Date;
 }

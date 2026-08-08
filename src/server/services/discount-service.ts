@@ -191,3 +191,11 @@ export async function getDiscountById(discountId: string) {
 
   return discount;
 }
+
+export async function getActiveDiscounts() {
+  return db.discount.findMany({
+    where: { deactivatedAt: null },
+    select: discountSelect,
+    orderBy: { name: "asc" },
+  });
+}

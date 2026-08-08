@@ -24,8 +24,10 @@ import {
   confirmOnlineReservation,
   getOnlineRequestCount,
   getHourlyOptions,
+  previewReservationPricing,
 } from "~/server/services/reservation-service";
 import { z } from "zod";
+import { RateType } from "@prisma/client";
 
 export const reservationRouter = createTRPCRouter({
   getAll: permissionProcedure("reservation", "manage")
@@ -95,4 +97,17 @@ export const reservationRouter = createTRPCRouter({
     .query(({ input }) =>
       getHourlyOptions(input.roomTypeId, input.checkInDate),
     ),
+
+  previewPricing: permissionProcedure("reservation", "manage")
+    .input(
+      z.object({
+        roomTypeId: z.string().cuid(),
+        reservationType: z.nativeEnum(RateType).default(RateType.NIGHTLY),
+        durationHours: z.coerce.number().int().positive().optional(),
+        checkInDate: z.coerce.date(),
+        checkOutDate: z.coerce.date().optional(),
+        discountId: z.string().cuid().nullable().default(null), // was discountIds: z.array(...)
+      }),
+    )
+    .query(({ input }) => previewReservationPricing(input)),
 });
