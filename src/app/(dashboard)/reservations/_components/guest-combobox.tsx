@@ -19,7 +19,11 @@ import {
   CommandItem,
   CommandList,
 } from "~/components/ui/command";
-import { Popover, PopoverContent, PopoverTrigger } from "~/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "~/components/ui/popover";
 import {
   Dialog,
   DialogContent,
@@ -34,13 +38,12 @@ import { cn } from "~/lib/utils";
 
 type SelectedGuest = RouterOutputs["guest"]["searchGuests"][number];
 
-export function GuestCombobox({
-  value,
-  onChange,
-}: {
+interface GuestComboboxProps {
   value: SelectedGuest | null;
   onChange: (guest: SelectedGuest) => void;
-}) {
+}
+
+export function GuestCombobox({ value, onChange }: GuestComboboxProps) {
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
@@ -63,7 +66,9 @@ export function GuestCombobox({
               aria-expanded={open}
               className="w-full justify-between font-normal"
             >
-              {value ? `${value.firstName} ${value.lastName} — ${value.phone ?? "no phone"}` : "Select guest..."}
+              {value
+                ? `${value.firstName} ${value.lastName} — ${value.phone ?? "no phone"}`
+                : "Select guest..."}
               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
             </Button>
           }
@@ -87,9 +92,11 @@ export function GuestCombobox({
                   Searching...
                 </div>
               )}
-              {isSearchable && !isFetching && (!results || results.length === 0) && (
-                <CommandEmpty>No guests found.</CommandEmpty>
-              )}
+              {isSearchable &&
+                !isFetching &&
+                (!results || results.length === 0) && (
+                  <CommandEmpty>No guests found.</CommandEmpty>
+                )}
               {!isFetching && (
                 <CommandGroup>
                   {results?.map((guest) => (
@@ -102,11 +109,16 @@ export function GuestCombobox({
                       }}
                     >
                       <Check
-                        className={cn("mr-2 h-4 w-4", value?.id === guest.id ? "opacity-100" : "opacity-0")}
+                        className={cn(
+                          "mr-2 h-4 w-4",
+                          value?.id === guest.id ? "opacity-100" : "opacity-0",
+                        )}
                       />
                       {guest.firstName} {guest.lastName}
                       {guest.phone && (
-                        <span className="text-muted-foreground ml-2 text-xs">{guest.phone}</span>
+                        <span className="text-muted-foreground ml-2 text-xs">
+                          {guest.phone}
+                        </span>
                       )}
                     </CommandItem>
                   ))}
@@ -176,7 +188,10 @@ function QuickAddGuestDialog({
   }
 
   return (
-    <Dialog open={open} onOpenChange={(o) => (o ? onOpenChange(o) : handleClose())}>
+    <Dialog
+      open={open}
+      onOpenChange={(o) => (o ? onOpenChange(o) : handleClose())}
+    >
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Add guest</DialogTitle>

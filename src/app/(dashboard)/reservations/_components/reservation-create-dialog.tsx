@@ -21,7 +21,6 @@ import {
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Label } from "~/components/ui/label";
-import { Separator } from "~/components/ui/separator";
 import {
   Select,
   SelectContent,
@@ -35,13 +34,11 @@ import { HourlyPlanPicker } from "./hourly-plan-picker";
 import { GuestCombobox } from "./guest-combobox";
 import { cn } from "~/lib/utils";
 import { DiscountPicker } from "./discount-picker";
+import { PriceSummary } from "./price-summary";
+import { StayDateRangePicker } from "./stay-date-range-picker";
+import { DateTimePicker } from "./date-time-picker";
 
 type SelectedGuest = RouterOutputs["guest"]["searchGuests"][number];
-
-const currencyFmt = new Intl.NumberFormat("en-PH", {
-  style: "currency",
-  currency: "PHP",
-});
 
 function FormCard({
   title,
@@ -133,33 +130,12 @@ export function ReservationCreateDialog({
   );
   const discountId = form.watch("discountId") ?? null;
 
-  // datetime-local can produce an Invalid Date mid-entry — truthy but
-  // unusable. Guard against sending that into any query or datesValid check.
   const isValidCheckInDate =
     checkInDate instanceof Date && !isNaN(checkInDate.getTime());
 
   const datesValid = isHourly
     ? !!roomTypeId && isValidCheckInDate && !!durationHours
     : !!roomTypeId && isValidCheckInDate && !!checkOutDate;
-
-  // Live pricing preview — fires once enough of the form is filled in to
-  // produce a meaningful quote, refetches automatically as any of these
-  // watched fields change.
-  const pricingInput = isHourly
-    ? { roomTypeId, reservationType, checkInDate, durationHours, discountId }
-    : { roomTypeId, reservationType, checkInDate, checkOutDate, discountId };
-
-  const pricingEnabled = isHourly
-    ? !!roomTypeId && isValidCheckInDate && !!durationHours
-    : !!roomTypeId && isValidCheckInDate && !!checkOutDate;
-
-  const {
-    data: pricing,
-    isFetching: pricingLoading,
-    error: pricingError,
-  } = api.reservation.previewPricing.useQuery(pricingInput, {
-    enabled: pricingEnabled,
-  });
 
   const createMutation = api.reservation.create.useMutation({
     onSuccess: () => {
@@ -289,21 +265,21 @@ export function ReservationCreateDialog({
           </FormCard>
 
           <FormCard title={isHourly ? "Stay Period — Hourly" : "Stay Period"}>
+            {" "}
             {isHourly ? (
               <>
-                <Field
-                  label="Check-in date & time"
-                  htmlFor="checkInDate"
+                {/* Hourly Check-in */}
+                <DateTimePicker
+                  value={checkInDate}
+                  onChange={(date) =>
+                    form.setValue("checkInDate", date, {
+                      shouldValidate: true,
+                      shouldDirty: true,
+                    })
+                  }
                   error={form.formState.errors.checkInDate?.message}
-                >
-                  <Input
-                    id="checkInDate"
-                    type="datetime-local"
-                    {...form.register("checkInDate", { valueAsDate: true })}
-                    autoComplete="off"
-                  />
-                </Field>
-
+                />
+                {/* Hourly Duration */}
                 <div className="flex flex-col gap-1.5">
                   {!roomTypeId ? (
                     <p className="text-muted-foreground text-sm">
@@ -334,33 +310,18 @@ export function ReservationCreateDialog({
                 </div>
               </>
             ) : (
-              <div className="grid grid-cols-2 gap-4">
-                <Field
-                  label="Check in"
-                  htmlFor="checkInDate"
-                  error={form.formState.errors.checkInDate?.message}
-                >
-                  <Input
-                    id="checkInDate"
-                    type="date"
-                    {...form.register("checkInDate", { valueAsDate: true })}
-                    autoComplete="off"
-                  />
-                </Field>
-
-                <Field
-                  label="Check out"
-                  htmlFor="checkOutDate"
-                  error={form.formState.errors.checkOutDate?.message}
-                >
-                  <Input
-                    id="checkOutDate"
-                    type="date"
-                    {...form.register("checkOutDate", { valueAsDate: true })}
-                    autoComplete="off"
-                  />
-                </Field>
-              </div>
+              /* Nightly */
+              <StayDateRangePicker
+                value={{ from: checkInDate, to: checkOutDate }}
+                onChange={({ from, to }) => {
+                  form.setValue("checkInDate", from, { shouldValidate: true });
+                  form.setValue("checkOutDate", to, { shouldValidate: true });
+                }}
+                error={
+                  form.formState.errors.checkInDate?.message ??
+                  form.formState.errors.checkOutDate?.message
+                }
+              />
             )}
           </FormCard>
 
@@ -402,71 +363,14 @@ export function ReservationCreateDialog({
             />
           </FormCard>
           <FormCard title="Price Summary">
-            {!pricingEnabled && (
-              <p className="text-muted-foreground text-sm">
-                Fill in the fields above to see pricing.
-              </p>
-            )}
-
-            {pricingEnabled && pricingLoading && (
-              <p className="text-muted-foreground text-sm">Calculating...</p>
-            )}
-
-            {pricingEnabled && pricingError && (
-              <p className="text-destructive text-sm">{pricingError.message}</p>
-            )}
-
-            {pricingEnabled && !pricingLoading && pricing && (
-              <div className="space-y-1.5 text-sm">
-                {isHourly && (
-                  <div className="text-muted-foreground flex justify-between">
-                    <span>Computed Check-out</span>
-                    <span>
-                      {new Date(pricing.checkOutDate).toLocaleString("en-PH", {
-                        month: "short",
-                        day: "numeric",
-                        year: "numeric",
-                        hour: "numeric",
-                        minute: "2-digit",
-                      })}
-                    </span>
-                  </div>
-                )}
-
-                <div className="flex justify-between">
-                  <span>Subtotal</span>
-                  <span>
-                    {currencyFmt.format(Number(pricing.totals.subtotal))}
-                  </span>
-                </div>
-
-                {Number(pricing.totals.discountTotal) > 0 && (
-                  <div className="text-muted-foreground flex justify-between">
-                    <span>Discounts</span>
-                    <span>
-                      -
-                      {currencyFmt.format(Number(pricing.totals.discountTotal))}
-                    </span>
-                  </div>
-                )}
-
-                <div className="text-muted-foreground flex justify-between">
-                  <span>Taxes</span>
-                  <span>
-                    {currencyFmt.format(Number(pricing.totals.taxTotal))}
-                  </span>
-                </div>
-
-                <Separator className="my-1" />
-
-                <div className="flex justify-between text-base font-semibold">
-                  <span>Total</span>
-                  <span>
-                    {currencyFmt.format(Number(pricing.totals.totalAmount))}
-                  </span>
-                </div>
-              </div>
-            )}
+            <PriceSummary
+              roomTypeId={roomTypeId}
+              reservationType={reservationType}
+              checkInDate={checkInDate}
+              checkOutDate={checkOutDate}
+              durationHours={durationHours}
+              discountId={discountId}
+            />
           </FormCard>
         </form>
 

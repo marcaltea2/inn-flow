@@ -106,7 +106,7 @@ export const reservationRouter = createTRPCRouter({
         durationHours: z.coerce.number().int().positive().optional(),
         checkInDate: z.coerce.date(),
         checkOutDate: z.coerce.date().optional(),
-        discountId: z.string().cuid().nullable().default(null), // was discountIds: z.array(...)
+        discountId: z.string().cuid().nullable().default(null), 
       }),
     )
     .query(({ input }) => previewReservationPricing(input)),

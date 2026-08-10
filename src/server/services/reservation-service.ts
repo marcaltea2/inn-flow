@@ -465,6 +465,7 @@ export async function buildReservationPricing(
     reservationType: data.reservationType,
     checkInDate: data.checkInDate,
     checkOutDate: data.checkOutDate,
+    durationHours: data.durationHours,
   });
 
   //

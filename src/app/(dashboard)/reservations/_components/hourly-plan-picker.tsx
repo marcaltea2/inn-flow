@@ -10,17 +10,19 @@ const timeFmt = new Intl.DateTimeFormat("en-US", {
   minute: "2-digit",
 });
 
+interface HourlyPlanPickerProps {
+  roomTypeId: string;
+  checkInDate: Date | undefined;
+  value: number | undefined;
+  onChange: (durationHours: number) => void;
+}
+
 export function HourlyPlanPicker({
   roomTypeId,
   checkInDate,
   value,
   onChange,
-}: {
-  roomTypeId: string;
-  checkInDate: Date | undefined;
-  value: number | undefined;
-  onChange: (durationHours: number) => void;
-}) {
+}: HourlyPlanPickerProps) {
   const { data: plans, isLoading } = api.reservation.getHourlyOptions.useQuery(
     { roomTypeId, checkInDate: checkInDate! },
     { enabled: !!roomTypeId && !!checkInDate },

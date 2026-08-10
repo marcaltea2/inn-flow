@@ -4,13 +4,12 @@ import { RadioGroup, RadioGroupItem } from "~/components/ui/radio-group";
 import { Label } from "~/components/ui/label";
 import { api } from "~/trpc/react";
 
-export function DiscountPicker({
-  value,
-  onChange,
-}: {
+interface DiscountPickerProps {
   value: string | null;
   onChange: (discountId: string | null) => void;
-}) {
+}
+
+export function DiscountPicker({ value, onChange }: DiscountPickerProps) {
   const { data: discounts, isLoading } = api.discount.getActive.useQuery();
 
   if (isLoading)
