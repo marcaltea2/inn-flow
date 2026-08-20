@@ -322,6 +322,13 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
                               </DropdownMenuItem>
                             </>
                           )}
+                          <DropdownMenuItem
+                            onClick={() =>
+                              router.push(`/reservations/${row.id}`)
+                            }
+                          >
+                            View Details
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>

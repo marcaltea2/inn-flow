@@ -107,6 +107,13 @@ export async function cancelReservation(
         code: "BAD_REQUEST",
         message: "No-show reservations cannot be cancelled.",
       });
+
+    case ReservationStatus.CHECKED_IN:
+      throw new TRPCError({
+        code: "BAD_REQUEST",
+        message:
+          "Checked-in reservations cannot be cancelled — use early check-out instead.",
+      });
   }
 
   return cancelReservationTransaction(
@@ -522,7 +529,9 @@ export async function buildReservationPricing(
   //
   // 5. Discounts
   //
-  const discounts = await getApplicableDiscounts(data.discountId ? [data.discountId] : []);
+  const discounts = await getApplicableDiscounts(
+    data.discountId ? [data.discountId] : [],
+  );
 
   //
   // 6. Taxes

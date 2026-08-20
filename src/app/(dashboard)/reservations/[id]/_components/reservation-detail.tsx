@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -30,6 +31,9 @@ import { formatStayDuration } from "~/lib/format-stay-duration";
 import { StatusHistoryTimeline } from "./status-history-timeline";
 import { BillingBreakdown } from "./billing-breakdown";
 import { FolioPanel } from "./folio-panel";
+import { AssignRoomCheckInDialog } from "./assign-room-checkin-dialog";
+import { ExtendReservationDialog } from "./extend-reservation-dialog";
+import { toast } from "sonner";
 
 function DetailCard({
   title,
@@ -66,15 +70,60 @@ export function ReservationDetail({
   reservationId: string;
 }) {
   const router = useRouter();
+  const utils = api.useUtils();
   const { data: reservation, isLoading } = api.reservation.getById.useQuery({
     reservationId,
   });
-  
+
+  const [checkInOpen, setCheckInOpen] = useState(false);
+  const [extendOpen, setExtendOpen] = useState(false);
+
   const singleDateFmt = new Intl.DateTimeFormat("en-PH", {
     month: "short",
     day: "numeric",
     year: "numeric",
   });
+  const invalidate = () =>
+    utils.reservation.getById.invalidate({ reservationId });
+
+  const noShow = api.reservation.noShow.useMutation({
+    onSuccess: async () => {
+      toast.success("Marked as no-show.");
+      await invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const checkOut = api.reservation.checkOut.useMutation({
+    onSuccess: async () => {
+      toast.success("Guest checked out.");
+      await invalidate();
+    },
+    onError: (err) =>
+      toast.error(
+        err.message || "Unable to check out — folio may not be settled.",
+      ),
+  });
+
+  const confirmOnline = api.reservation.confirmOnline.useMutation({
+    onSuccess: async () => {
+      toast.success("Reservation confirmed.");
+      await invalidate();
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6 p-6">
+        <Skeleton className="h-10 w-64" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <Skeleton className="h-80 lg:col-span-2" />
+          <Skeleton className="h-80" />
+        </div>
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (
@@ -108,7 +157,6 @@ export function ReservationDetail({
 
   return (
     <div className="space-y-6 p-6">
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
           <Button variant="ghost" size="icon" onClick={() => router.back()}>
@@ -134,11 +182,15 @@ export function ReservationDetail({
           </div>
         </div>
 
-        {/* Primary actions — buttons only, contextual per status. No handlers wired yet. */}
         <div className="flex flex-wrap items-center gap-2">
           {isOnlinePending && (
             <>
-              <Button size="sm" className="gap-1.5">
+              <Button
+                size="sm"
+                className="gap-1.5"
+                disabled={confirmOnline.isPending}
+                onClick={() => confirmOnline.mutate({ reservationId })}
+              >
                 <CheckCircle2 className="h-4 w-4" />
                 Confirm
               </Button>
@@ -155,11 +207,21 @@ export function ReservationDetail({
 
           {isConfirmed && !isOnlinePending && (
             <>
-              <Button size="sm" className="gap-1.5">
+              <Button
+                size="sm"
+                className="gap-1.5"
+                onClick={() => setCheckInOpen(true)}
+              >
                 <LogIn className="h-4 w-4" />
                 Check In
               </Button>
-              <Button size="sm" variant="outline" className="gap-1.5">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                disabled={noShow.isPending}
+                onClick={() => noShow.mutate({ reservationId })}
+              >
                 <UserX className="h-4 w-4" />
                 No-show
               </Button>
@@ -169,12 +231,22 @@ export function ReservationDetail({
           {isCheckedIn && (
             <>
               {reservation.reservationType === "NIGHTLY" && (
-                <Button size="sm" variant="outline" className="gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => setExtendOpen(true)}
+                >
                   <CalendarPlus className="h-4 w-4" />
                   Extend Stay
                 </Button>
               )}
-              <Button size="sm" className="gap-1.5">
+              <Button
+                size="sm"
+                className="gap-1.5"
+                disabled={checkOut.isPending}
+                onClick={() => checkOut.mutate({ reservationId })}
+              >
                 <LogOut className="h-4 w-4" />
                 Check Out
               </Button>
@@ -195,10 +267,13 @@ export function ReservationDetail({
                   <Pencil className="h-4 w-4" />
                   Edit Reservation
                 </DropdownMenuItem>
-                <DropdownMenuItem className="text-destructive gap-2">
-                  <Ban className="h-4 w-4" />
-                  Cancel Reservation
-                </DropdownMenuItem>
+
+                {!isCheckedIn && (
+                  <DropdownMenuItem className="text-destructive gap-2">
+                    <Ban className="h-4 w-4" />
+                    Cancel Reservation
+                  </DropdownMenuItem>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           )}
@@ -211,10 +286,33 @@ export function ReservationDetail({
           <DetailCard title="Stay Details">
             <div className="grid grid-cols-2 gap-x-8">
               <div>
-               <InfoRow label="Type" value={reservation.reservationType === "HOURLY" ? "Hourly" : "Nightly"} />
-               <InfoRow label="Check-in" value={singleDateFmt.format(new Date(reservation.checkInDate))} />
-               <InfoRow label="Check-out" value={singleDateFmt.format(new Date(reservation.checkOutDate))} />
-               <InfoRow label="Duration" value={formatStayDuration(reservation.checkInDate, reservation.checkOutDate)} />
+                <InfoRow
+                  label="Type"
+                  value={
+                    reservation.reservationType === "HOURLY"
+                      ? "Hourly"
+                      : "Nightly"
+                  }
+                />
+                <InfoRow
+                  label="Check-in"
+                  value={singleDateFmt.format(
+                    new Date(reservation.checkInDate),
+                  )}
+                />
+                <InfoRow
+                  label="Check-out"
+                  value={singleDateFmt.format(
+                    new Date(reservation.checkOutDate),
+                  )}
+                />
+                <InfoRow
+                  label="Duration"
+                  value={formatStayDuration(
+                    reservation.checkInDate,
+                    reservation.checkOutDate,
+                  )}
+                />
               </div>
               <div>
                 <InfoRow label="Adults" value={reservation.adults} />
@@ -273,6 +371,24 @@ export function ReservationDetail({
             <StatusHistoryTimeline history={reservation.statusHistory} />
           </DetailCard>
         </div>
+
+        <AssignRoomCheckInDialog
+          reservationId={reservation.id}
+          roomTypeId={reservation.roomTypeId}
+          checkInDate={new Date(reservation.checkInDate)}
+          checkOutDate={new Date(reservation.checkOutDate)}
+          open={checkInOpen}
+          onOpenChange={setCheckInOpen}
+          onSuccess={invalidate}
+        />
+
+        <ExtendReservationDialog
+          reservationId={reservation.id}
+          currentCheckOutDate={new Date(reservation.checkOutDate)}
+          open={extendOpen}
+          onOpenChange={setExtendOpen}
+          onSuccess={invalidate}
+        />
       </div>
     </div>
   );
