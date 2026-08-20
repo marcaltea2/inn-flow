@@ -556,58 +556,42 @@ export async function createReservationTransaction(
   currentUserId: string,
 ) {
   return db.$transaction(async (tx) => {
-    //
-    // Determine initial reservation status
-    //
     const initialStatus =
       data.bookingSource === BookingSource.FRONT_DESK
         ? ReservationStatus.CONFIRMED
         : ReservationStatus.PENDING;
-    //
-    // Create Reservation
-    //
+
     const reservation = await tx.reservation.create({
       data: {
         guestId: data.guestId,
         roomTypeId: data.roomTypeId,
-
         checkInDate: pricing.checkInDate,
         checkOutDate: pricing.checkOutDate,
-
         adults: data.adults,
         children: data.children,
-
         bookingSource: data.bookingSource,
         reservationType: data.reservationType,
         status: initialStatus,
-
         subtotal: pricing.totals.subtotal,
         discountTotal: pricing.totals.discountTotal,
         taxTotal: pricing.totals.taxTotal,
         totalAmount: pricing.totals.totalAmount,
-
         createdById: currentUserId,
       },
     });
 
-    //
-    // Reservation Rates, reservationsPromotions, reservationsDiscounts, reservationsTaxes
-    //
     await saveReservationPricingSnapshots(tx, reservation.id, pricing);
 
-    //
-    // Initial Status History
-    //
     await tx.statusHistory.create({
       data: {
         reservationId: reservation.id,
-
         fromStatus: null,
-        toStatus: ReservationStatus.PENDING,
-
+        toStatus: initialStatus, // was hardcoded PENDING — now matches the reservation's real status
         changedById: currentUserId,
-
-        reason: "Reservation created.",
+        reason:
+          initialStatus === ReservationStatus.CONFIRMED
+            ? "Reservation created and confirmed at front desk."
+            : "Reservation created — pending confirmation.",
       },
     });
 
