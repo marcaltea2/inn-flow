@@ -13,6 +13,7 @@ import { api, type RouterOutputs } from "~/trpc/react";
 import { Button } from "~/components/ui/button";
 import { Input } from "~/components/ui/input";
 import { Badge } from "~/components/ui/badge";
+import { useRouter } from "next/navigation";
 import {
   Table,
   TableBody,
@@ -39,7 +40,8 @@ import { formatStayDuration } from "~/lib/format-stay-duration";
 
 import { ReservationCreateDialog } from "./reservation-create-dialog";
 
-type Reservation = RouterOutputs["reservation"]["getAll"]["reservations"][number];
+type Reservation =
+  RouterOutputs["reservation"]["getAll"]["reservations"][number];
 type Board = "all" | "arrivals" | "departures" | "online";
 
 const PAGE_SIZE = 10;
@@ -74,6 +76,7 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
   const [extendTarget, setExtendTarget] = useState<Reservation | null>(null);
 
   const invalidate = () => utils.reservation.getAll.invalidate();
+  const router = useRouter();
 
   const confirmOnline = api.reservation.confirmOnline.useMutation({
     onSuccess: async () => {
@@ -244,6 +247,13 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
                             <>
                               <DropdownMenuItem
                                 onClick={() =>
+                                  router.push(`/reservations/${row.id}`)
+                                }
+                              >
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
                                   confirmOnline.mutate({
                                     reservationId: row.id,
                                   })
@@ -273,6 +283,13 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
                               >
                                 Mark No-show
                               </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  router.push(`/reservations/${row.id}`)
+                                }
+                              >
+                                View Details
+                              </DropdownMenuItem>
                               <DropdownMenuSeparator />
                               <DropdownMenuItem
                                 className="text-destructive"
@@ -284,13 +301,18 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
                           )}
                           {isCheckedIn && (
                             <>
-                              {row.reservationType === "NIGHTLY" && (
-                                <DropdownMenuItem
-                                  onClick={() => setExtendTarget(row)}
-                                >
-                                  Extend Stay
-                                </DropdownMenuItem>
-                              )}
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  router.push(`/reservations/${row.id}`)
+                                }
+                              >
+                                View Details
+                              </DropdownMenuItem>
+                              <DropdownMenuItem
+                                onClick={() => setExtendTarget(row)}
+                              >
+                                Extend Stay
+                              </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() =>
                                   checkOut.mutate({ reservationId: row.id })
