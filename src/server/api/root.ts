@@ -11,6 +11,7 @@ import { discountRouter } from "./routers/discount";
 import { taxRouter } from "./routers/tax";
 import { reservationRouter } from "./routers/reservation";
 import { availabilityRouter } from "./routers/availability";
+import { chargeRouter } from "./routers/charge";
 /**
  * This is the primary router for your server.
  *
@@ -29,6 +30,7 @@ export const appRouter = createTRPCRouter({
   tax: taxRouter,
   reservation: reservationRouter,
   availability: availabilityRouter,
+  charge: chargeRouter,
 });
 
 // export type definition of API

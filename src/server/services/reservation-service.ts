@@ -5,6 +5,7 @@ import { ReservationStatus } from "@prisma/client";
 import { calculateFolioBalance } from "./folio-service";
 import { getDayOfWeek } from "~/lib/get-day-of-week";
 import { RateType } from "@prisma/client";
+import { ChargeType } from "@prisma/client";
 import type {
   CreateReservationInput,
   GetAllReservationsInput,
@@ -226,6 +227,65 @@ export async function checkInReservation(
       data: { reservationId: reservation.id },
     });
 
+    if (reservation.reservationType === RateType.HOURLY) {
+      const rate = reservation.reservationRates[0];
+      if (rate) {
+        await tx.charge.create({
+          data: {
+            folioId: folio.id,
+            type: "ROOM",
+            description: `Room charge — ${rate.ratePlanName}`,
+            quantity: 1,
+            unitPrice: rate.bookedRate,
+            amount: rate.bookedRate,
+            postedById: checkedInById,
+          },
+        });
+      }
+
+      for (const tax of reservation.reservationTaxes) {
+        await tx.charge.create({
+          data: {
+            folioId: folio.id,
+            type: ChargeType.TAX,
+            description: tax.taxName,
+            quantity: 1,
+            unitPrice: tax.appliedValue,
+            amount: tax.appliedValue,
+            postedById: checkedInById,
+          },
+        });
+      }
+
+      for (const promo of reservation.reservationPromotions) {
+        await tx.charge.create({
+          data: {
+            folioId: folio.id,
+            type: ChargeType.PROMOTION,
+            description: `Promo — ${promo.promotionName}`,
+            quantity: 1,
+            unitPrice: promo.appliedValue.neg(),
+            amount: promo.appliedValue.neg(),
+            postedById: checkedInById,
+          },
+        });
+      }
+
+      for (const discount of reservation.reservationDiscounts) {
+        await tx.charge.create({
+          data: {
+            folioId: folio.id,
+            type:  ChargeType.DISCOUNT,
+            description: `Discount — ${discount.discountName}`,
+            quantity: 1,
+            unitPrice: discount.appliedValue.neg(),
+            amount: discount.appliedValue.neg(),
+            postedById: checkedInById,
+          },
+        });
+      }
+    }
+
     const prepayments = await tx.payment.findMany({
       where: { reservationId: reservation.id, status: "PAID", folioId: null },
     });
@@ -246,7 +306,6 @@ export async function checkInReservation(
           postedById: checkedInById,
         },
       });
-      // Link the prepayments to the folio now that one exists
       await tx.payment.updateMany({
         where: { id: { in: prepayments.map((p) => p.id) } },
         data: { folioId: folio.id },
@@ -504,7 +563,11 @@ export async function buildReservationPricing(
       checkOutDate,
     });
   } else {
-    const ratePlan = await resolveHourlyRate(data.roomTypeId, checkInDate);
+    const ratePlan = await resolveHourlyRate(
+      data.roomTypeId,
+      checkInDate,
+      data.durationHours,
+    );
 
     reservationRates = [
       {

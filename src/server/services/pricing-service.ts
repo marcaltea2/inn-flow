@@ -38,11 +38,13 @@ export async function resolveNightlyRates(
 export async function resolveHourlyRate(
   roomTypeId: string,
   stayDate: Date,
+  durationHours?: number,
 ) {
   return getApplicableRatePlan({
     roomTypeId,
     stayDate,
     type: "HOURLY",
+    durationHours,
   });
 }
 
@@ -58,49 +60,36 @@ export async function getApplicableRatePlan(
       deactivatedAt: null,
 
       OR: [
-        {
-          effectiveFrom: null,
-        },
-        {
-          effectiveFrom: {
-            lte: input.stayDate,
-          },
-        },
+        { effectiveFrom: null },
+        { effectiveFrom: { lte: input.stayDate } },
       ],
 
       AND: [
         {
           OR: [
-            {
-              effectiveTo: null,
-            },
-            {
-              effectiveTo: {
-                gte: input.stayDate,
-              },
-            },
+            { effectiveTo: null },
+            { effectiveTo: { gte: input.stayDate } },
           ],
         },
       ],
 
-      daysOfWeek: {
-        has: dayOfWeek,
-      },
+      daysOfWeek: { has: dayOfWeek },
+
+
+      durationHours: input.type === "HOURLY" ? input.durationHours : undefined,
     },
 
     orderBy: [
-      {
-        effectiveFrom: "desc",
-      },
-      {
-        createdAt: "desc",
-      },
+      { effectiveFrom: "desc" },
+      { createdAt: "desc" },
     ],
   });
 
   if (!ratePlan) {
     throw new Error(
-      `No applicable rate plan found for ${input.stayDate.toDateString()}.`,
+      input.type === "HOURLY"
+        ? `No ${input.durationHours}-hour rate plan found for ${input.stayDate.toDateString()}.`
+        : `No applicable rate plan found for ${input.stayDate.toDateString()}.`,
     );
   }
 

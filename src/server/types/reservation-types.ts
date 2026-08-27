@@ -86,6 +86,7 @@ export interface FindApplicableRatePlanInput {
   roomTypeId: string;
   stayDate: Date;
   type: RateType;
+  durationHours?: number;
 }
 
 // Reservation

@@ -192,6 +192,7 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
               const isPending = row.status === "PENDING";
               const isConfirmed = row.status === "CONFIRMED";
               const isCheckedIn = row.status === "CHECKED_IN";
+              const isCheckedOut = row.status === "CHECKED_OUT";
               const isOnline = row.bookingSource === "ONLINE" && isPending;
 
               return (
@@ -322,13 +323,15 @@ export function ReservationTable({ canManage }: { canManage: boolean }) {
                               </DropdownMenuItem>
                             </>
                           )}
-                          <DropdownMenuItem
-                            onClick={() =>
-                              router.push(`/reservations/${row.id}`)
-                            }
-                          >
-                            View Details
-                          </DropdownMenuItem>
+                          {isCheckedOut && (
+                            <DropdownMenuItem
+                              onClick={() =>
+                                router.push(`/reservations/${row.id}`)
+                              }
+                            >
+                              View Details
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
